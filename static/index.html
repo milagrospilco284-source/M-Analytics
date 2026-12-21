@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M-Analytics — Inteligencia de Retención y Predicción de Fuga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE AUTENTICACIÓN -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-panel">
+      <div class="auth-brand-side">
+        <div class="brand-lockup light">
+          <div class="logo-mark">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17l6-6 4 4 8-8"></path>
+              <path d="M17 7h4v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1>M-Analytics</h1>
+            <span>Customer Retention Intelligence</span>
+          </div>
+        </div>
+
+        <div class="auth-hero">
+          <h2>Anticípate a la fuga de clientes con datos reales.</h2>
+          <p>Plataforma empresarial de clasificación basada en el algoritmo <strong>K-Nearest Neighbors (KNN)</strong> con normalización Min-Max, métricas de distancia configurables y control de acceso por roles (RBAC).</p>
+        </div>
+
+        <div class="auth-features">
+          <div class="feat-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Predicción de riesgo en tiempo real con nivel de confianza</span>
+          </div>
+          <div class="feat-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Comparativa visual de vecinos más cercanos (Euclidiana / Manhattan)</span>
+          </div>
+          <div class="feat-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            <span>Auditoría separada para Gerencia y Ejecutivos de cuenta</span>
+          </div>
+        </div>
+
+        <div class="auth-footer-note">M-Analytics v2.0 · API REST FastAPI + JWT + SQLite</div>
+      </div>
+
+      <div class="auth-form-side">
+        <div class="form-header">
+          <h3 id="auth-heading">Iniciar sesión</h3>
+          <p id="auth-sub">Ingresa tus credenciales para acceder al panel.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-login" class="active" onclick="showAuthTab('login')">Iniciar sesión</button>
+          <button id="tab-register" onclick="showAuthTab('register')">Crear cuenta</button>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="login-username">Usuario</label>
+            <input id="login-username" type="text" placeholder="Ej. admin o ejecutivo" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Contraseña</label>
+            <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn primary full lg">Acceder a la plataforma</button>
+        </form>
+
+        <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+          <div class="field">
+            <label for="reg-fullname">Nombre completo</label>
+            <input id="reg-fullname" type="text" placeholder="Ej. Valeria Torres" required />
+          </div>
+          <div class="field">
+            <label for="reg-username">Usuario</label>
+            <input id="reg-username" type="text" placeholder="ej. valeria_t" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Contraseña (mín. 6 caracteres)</label>
+            <input id="reg-password" type="password" minlength="6" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn primary full lg">Registrar cuenta de Ejecutivo</button>
+          <p class="form-note">Las cuentas públicas se crean con permisos de <strong>Ejecutivo</strong>.</p>
+        </form>
+
+        <div id="auth-error" class="alert error hidden"></div>
+
+        <div class="demo-box">
+          <span class="demo-title">Accesos de demostración rápida</span>
+          <div class="demo-actions">
+            <button type="button" class="demo-chip" onclick="fillDemo('admin','Admin2026!')">
+              <strong>Admin</strong>
+              <span>admin / Admin2026!</span>
+            </button>
+            <button type="button" class="demo-chip" onclick="fillDemo('ejecutivo','User2026!')">
+              <strong>Ejecutivo</strong>
+              <span>ejecutivo / User2026!</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-screen" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="brand-lockup light compact">
+        <div class="logo-mark sm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8"></path>
+            <path d="M17 7h4v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h2>M-Analytics</h2>
+          <span id="role-badge" class="role-pill">Ejecutivo</span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Navegación</div>
+      <nav class="nav">
+        <button data-view="view-stats" class="nav-btn admin-only hidden" onclick="switchView('view-stats', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Panel Gerencia</span>
+        </button>
+        <button data-view="view-predict" class="nav-btn active" onclick="switchView('view-predict', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span>Evaluar Riesgo</span>
+        </button>
+        <button data-view="view-clientes" class="nav-btn" onclick="switchView('view-clientes', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Base Clientes</span>
+        </button>
+        <button data-view="view-history" class="nav-btn" onclick="switchView('view-history', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Historial</span>
+        </button>
+        <button data-view="view-users" class="nav-btn admin-only hidden" onclick="switchView('view-users', this)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Equipo y Roles</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-links">
+        <a href="/docs" target="_blank" rel="noopener" class="doc-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>API Docs (Swagger)</span>
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar" id="sidebar-avatar">U</div>
+          <div class="user-info">
+            <strong id="sidebar-name">-</strong>
+            <small id="sidebar-username">-</small>
+          </div>
+        </div>
+        <button class="btn logout-btn full" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="crumb">M-Analytics</span>
+          <span class="sep">/</span>
+          <strong id="topbar-view-name">Evaluar Riesgo</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="status-pill"><span class="dot"></span> API conectada</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- PANEL ADMIN -->
+        <section id="view-stats" class="view hidden admin-only">
+          <div class="view-header">
+            <div>
+              <h1>Panel de Gerencia de Retención</h1>
+              <p>Resumen ejecutivo de la cartera histórica y predicciones generadas por el equipo.</p>
+            </div>
+            <button class="btn ghost" onclick="loadStats()">Actualizar datos</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Equipo activo</span>
+                <div class="kpi-icon teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+              </div>
+              <strong id="kpi-users">0</strong>
+              <small>Usuarios registrados</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Clientes en base</span>
+                <div class="kpi-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+              </div>
+              <strong id="kpi-clientes">0</strong>
+              <small>Registros de entrenamiento KNN</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Evaluaciones KNN</span>
+                <div class="kpi-icon amber"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+              </div>
+              <strong id="kpi-analisis">0</strong>
+              <small>Análisis almacenados</small>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span>Ticket mensual prom.</span>
+                <div class="kpi-icon slate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+              </div>
+              <strong id="kpi-pago">$0</strong>
+              <small>Ingreso recurrente promedio</small>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Distribución de la Base Histórica</h3>
+                <span class="subtle-tag">Cartera</span>
+              </div>
+              <div id="chart-clientes" class="bars"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Distribución de Predicciones</h3>
+                <span class="subtle-tag">Histórico KNN</span>
+              </div>
+              <div id="chart-predicciones" class="bars"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EVALUAR RIESGO -->
+        <section id="view-predict" class="view">
+          <div class="view-header">
+            <div>
+              <h1>Evaluación de Fuga de Clientes (Churn)</h1>
+              <p>Ingresa las variables del cliente para estimar su estado mediante el algoritmo KNN.</p>
+            </div>
+          </div>
+
+          <div class="predict-grid">
+            <form class="card" onsubmit="handlePredict(event)">
+              <div class="card-head">
+                <h3>Parámetros del cliente</h3>
+                <span class="subtle-tag">4 variables</span>
+              </div>
+
+              <div class="row-2">
+                <div class="field">
+                  <label for="p-ant">Antigüedad (meses)</label>
+                  <input id="p-ant" type="number" step="1" min="0" max="240" value="8" required />
+                </div>
+                <div class="field">
+                  <label for="p-tkt">Tickets de soporte</label>
+                  <input id="p-tkt" type="number" step="1" min="0" max="100" value="6" required />
+                </div>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label for="p-uso">Uso mensual (hrs)</label>
+                  <input id="p-uso" type="number" step="1" min="0" max="500" value="20" required />
+                </div>
+                <div class="field">
+                  <label for="p-pago">Pago mensual ($)</label>
+                  <input id="p-pago" type="number" step="1" min="0" max="50000" value="160" required />
+                </div>
+              </div>
+
+              <div class="divider"></div>
+              <div class="card-head compact">
+                <h3>Configuración del modelo</h3>
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label for="p-k">Vecinos cercanos (K)</label>
+                  <input id="p-k" type="number" min="1" max="15" value="3" required />
+                </div>
+                <div class="field">
+                  <label for="p-metrica">Métrica de distancia</label>
+                  <select id="p-metrica">
+                    <option value="euclidiana">Euclidiana</option>
+                    <option value="manhattan">Manhattan</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="btn primary full lg">Ejecutar predicción KNN</button>
+            </form>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Resultado del análisis</h3>
+                <span class="subtle-tag" id="res-meta-tag">En espera</span>
+              </div>
+
+              <div id="predict-empty" class="empty-state">
+                <div class="empty-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <strong>Sin evaluación activa</strong>
+                <p>Completa los datos del cliente y presiona <em>Ejecutar predicción KNN</em> para visualizar el diagnóstico, el nivel de confianza y los vecinos más cercanos.</p>
+              </div>
+
+              <div id="predict-result" class="hidden">
+                <div id="result-banner" class="result-banner">
+                  <div class="result-top">
+                    <div>
+                      <span class="res-label">Estado predicho</span>
+                      <strong id="res-clase">-</strong>
+                    </div>
+                    <div class="confidence-badge">
+                      <span id="res-confianza">0%</span>
+                      <small>Confianza</small>
+                    </div>
+                  </div>
+                  <div class="conf-track"><div id="res-conf-bar" class="conf-fill"></div></div>
+                  <p id="res-rec" class="rec-text"></p>
+                </div>
+
+                <h4 class="subhead">Clientes históricos más similares</h4>
+                <div class="table-wrap">
+                  <table class="mini-table">
+                    <thead>
+                      <tr><th>Cliente</th><th>Estado</th><th class="num">Distancia</th></tr>
+                    </thead>
+                    <tbody id="res-vecinos"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- BASE CLIENTES -->
+        <section id="view-clientes" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1>Base Histórica de Clientes</h1>
+              <p id="clientes-subtitle">Consulta los clientes de referencia utilizados por el algoritmo KNN.</p>
+            </div>
+            <button class="btn primary admin-only hidden" onclick="openClienteModal()">+ Agregar cliente</button>
+          </div>
+
+          <div class="card no-pad">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Antigüedad</th>
+                    <th>Tickets</th>
+                    <th>Uso / mes</th>
+                    <th>Pago / mes</th>
+                    <th>Estado</th>
+                    <th class="admin-only hidden num">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="clientes-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORIAL -->
+        <section id="view-history" class="view hidden">
+          <div class="view-header">
+            <div>
+              <h1 id="history-title">Mi Historial de Evaluaciones</h1>
+              <p id="history-subtitle">Solo ves las predicciones realizadas con tu cuenta.</p>
+            </div>
+            <button class="btn ghost" onclick="loadHistory()">Actualizar</button>
+          </div>
+
+          <div class="card no-pad">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Ejecutivo</th>
+                    <th>Métricas (Meses / Tkt / Hrs / $)</th>
+                    <th>K / Métrica</th>
+                    <th>Predicción</th>
+                    <th>Confianza</th>
+                    <th class="num">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- EQUIPO (SOLO ADMIN) -->
+        <section id="view-users" class="view hidden admin-only">
+          <div class="view-header">
+            <div>
+              <h1>Equipo y Control de Roles</h1>
+              <p>Gestiona las cuentas con acceso a M-Analytics y sus niveles de permiso.</p>
+            </div>
+            <button class="btn primary" onclick="openUserModal()">+ Nuevo miembro</button>
+          </div>
+
+          <div class="card no-pad">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Nombre completo</th>
+                    <th>Rol</th>
+                    <th class="num">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="users-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL CLIENTE (ADMIN) -->
+  <div id="cliente-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="cli-modal-title">Nuevo cliente histórico</h3>
+        <button type="button" class="icon-close" onclick="closeModal('cliente-modal')">&times;</button>
+      </div>
+      <form onsubmit="saveCliente(event)">
+        <input type="hidden" id="cli-id" />
+        <div class="field">
+          <label for="cli-nombre">Nombre del cliente / empresa</label>
+          <input id="cli-nombre" type="text" required />
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="cli-ant">Antigüedad (meses)</label><input id="cli-ant" type="number" step="1" min="0" max="240" required /></div>
+          <div class="field"><label for="cli-tkt">Tickets soporte</label><input id="cli-tkt" type="number" step="1" min="0" max="100" required /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label for="cli-uso">Uso mensual (hrs)</label><input id="cli-uso" type="number" step="1" min="0" max="500" required /></div>
+          <div class="field"><label for="cli-pago">Pago mensual ($)</label><input id="cli-pago" type="number" step="1" min="0" max="50000" required /></div>
+        </div>
+        <div class="field">
+          <label for="cli-estado">Estado</label>
+          <select id="cli-estado">
+            <option value="Fiel">Fiel</option>
+            <option value="En duda">En duda</option>
+            <option value="Riesgo de baja">Riesgo de baja</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal('cliente-modal')">Cancelar</button>
+          <button type="submit" class="btn primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL USUARIO (ADMIN) -->
+  <div id="user-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Nuevo miembro del equipo</h3>
+        <button type="button" class="icon-close" onclick="closeModal('user-modal')">&times;</button>
+      </div>
+      <form onsubmit="saveUser(event)">
+        <div class="field">
+          <label for="u-fullname">Nombre completo</label>
+          <input id="u-fullname" type="text" required />
+        </div>
+        <div class="field">
+          <label for="u-username">Usuario</label>
+          <input id="u-username" type="text" required />
+        </div>
+        <div class="field">
+          <label for="u-password">Contraseña (mín. 6)</label>
+          <input id="u-password" type="password" minlength="6" required />
+        </div>
+        <div class="field">
+          <label for="u-role">Rol</label>
+          <select id="u-role">
+            <option value="user">Ejecutivo (acceso operativo)</option>
+            <option value="admin">Administrador (acceso total)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" onclick="closeModal('user-modal')">Cancelar</button>
+          <button type="submit" class="btn primary">Crear usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
